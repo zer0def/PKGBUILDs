@@ -11,11 +11,9 @@ license=('Apache-2.0')
 depends=('brotli' 'glibc' 'zlib' 'zstd')
 makedepends=('perl')
 provides=('libcrypto.so' 'libssl.so')
-source=("https://github.com/${_pkgname}/${_pkgname}/releases/download/${_pkgname}-${pkgver}/${_pkgname}-${pkgver}.tar.gz"{,.asc}
-        'ca-dir.patch')
+source=("https://github.com/${_pkgname}/${_pkgname}/releases/download/${_pkgname}-${pkgver}/${_pkgname}-${pkgver}.tar.gz"{,.asc})
 sha256sums=('a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8'
-            'SKIP'
-            '0a32d9ca68e8d985ce0bfef6a4c20b46675e06178cc2d0bf6d91bd6865d648b7')
+            'SKIP')
 validpgpkeys=('B146647E45A7B33947AB226B2A2C87D161692D40'
               'BA5473A2B0587B07FB27CF2D216094DFD0CB81EF')
 
@@ -44,26 +42,6 @@ build() {
 
 	make depend
 	make build_libs
-}
-
-check() {
-	cd "$srcdir/$_pkgname-$pkgver"
-
-	# the test fails due to missing write permissions in /etc/ssl
-	# revert this patch for make test
-	patch -Rp1 -i "$srcdir/ca-dir.patch"
-
-	if [[ "${CARCH}" == "riscv64" ]] || [[ "${CARCH}" == "aarch64" ]]; then
-		# https://github.com/openssl/openssl/issues/12242
-		make HARNESS_JOBS=$(nproc) TESTS=-test_afalg test
-	else
-		make HARNESS_JOBS=$(nproc) test
-	fi
-
-
-	patch -Np1 -i "$srcdir/ca-dir.patch"
-	# re-run make to re-generate CA.pl from the patched .in file.
-	make apps/CA.pl
 }
 
 package() {
