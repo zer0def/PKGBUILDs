@@ -2,7 +2,7 @@
 
 pkgname=openssl-3
 _pkgname=openssl
-pkgver=3.5.7
+pkgver=3.5.9
 pkgrel=1
 pkgdesc='The Open Source toolkit for cryptography and Transport Layer Security; Version 3.5 LTS'
 arch=('x86_64')
@@ -12,17 +12,9 @@ depends=('brotli' 'glibc' 'zlib' 'zstd')
 makedepends=('perl')
 provides=('libcrypto.so' 'libssl.so')
 source=("https://github.com/${_pkgname}/${_pkgname}/releases/download/${_pkgname}-${pkgver}/${_pkgname}-${pkgver}.tar.gz"{,.asc})
-sha256sums=('a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8'
+sha256sums=('603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a'
             'SKIP')
-validpgpkeys=('B146647E45A7B33947AB226B2A2C87D161692D40'
-              'BA5473A2B0587B07FB27CF2D216094DFD0CB81EF')
-
-prepare() {
-	cd "$srcdir/$_pkgname-$pkgver"
-
-	# set ca dir to /etc/ssl by default
-	patch -Np1 -i "$srcdir/ca-dir.patch"
-}
+validpgpkeys=('B146647E45A7B33947AB226B2A2C87D161692D40')
 
 build() {
 	cd "$srcdir/$_pkgname-$pkgver"
@@ -57,8 +49,11 @@ package() {
 	ln -sf ../libssl.so.3 "$pkgdir/usr/lib/openssl-3/libssl.so"
 	ln -sf ../libcrypto.so.3 "$pkgdir/usr/lib/openssl-3/libcrypto.so"
 
-	# Update includedir in .pc files
-	sed -e 's|/include$|/include/openssl-3|' -i "$pkgdir"/usr/lib/openssl-3/pkgconfig/*.pc
+	# Update header paths
+	sed -e 's|/include[[:blank:]]*$|/include/openssl-3|' \
+		-i "$pkgdir"/usr/lib/openssl-3/pkgconfig/*.pc
+	sed -e 's|/include"|/include/openssl-3"|' \
+		-i "$pkgdir/usr/lib/openssl-3/cmake/OpenSSL/OpenSSLConfig.cmake"
 
 	install -D -m644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
 }
