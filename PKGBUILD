@@ -33,18 +33,17 @@ build() {
 		no-docs
 
 	make depend
-	make build_libs
-	make build_modules
+	make
 }
 
 package() {
 	cd "$srcdir/$_pkgname-$pkgver"
 
-	make DESTDIR="$pkgdir" install_dev
-	make DESTDIR="$pkgdir" install_modules
+	make DESTDIR="$pkgdir" install_sw
 
 	# Move some files around
 	install -m755 -d "$pkgdir/usr/include/openssl-3"
+	mv "$pkgdir/usr/bin/openssl" "$pkgdir/usr/bin/openssl-3"
 	mv "$pkgdir/usr/include/openssl" "$pkgdir/usr/include/openssl-3/"
 	mv "$pkgdir/usr/lib/openssl-3/libcrypto.so.3" "$pkgdir/usr/lib/"
 	mv "$pkgdir/usr/lib/openssl-3/libssl.so.3" "$pkgdir/usr/lib/"
